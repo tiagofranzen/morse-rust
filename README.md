@@ -11,8 +11,8 @@ you key. Tap for a dot, hold for a dash.
 cargo run --release
 ```
 
-Linux with PipeWire (`pw-cat`) for the beep. No PipeWire, no beep, same as your
-social life.
+Works on Linux and Windows. Linux needs PipeWire (`pw-cat`) for the beep, Windows
+uses the default audio device. No audio, no beep, same as your social life.
 
 ## Use
 

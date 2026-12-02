@@ -6,3 +6,6 @@ description = "Learn Morse code with the space bar, on a tree that lights up the
 
 [dependencies]
 eframe = "0.38.0"
+
+[target."cfg(windows)".dependencies]
+cpal = "0.18.2"
