@@ -1,0 +1,8 @@
+[package]
+name = "morse-rust"
+version = "0.1.0"
+edition = "2024"
+description = "Learn Morse code with the space bar, on a tree that lights up the path"
+
+[dependencies]
+eframe = "0.38.0"
