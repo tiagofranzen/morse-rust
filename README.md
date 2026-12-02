@@ -2,13 +2,8 @@
 
 ![FUC... and the K is already lit](docs/screenshot.png)
 
-Learn Morse code on a laptop, using the one key on your keyboard that you have
-definitely abused the most: **space**.
-
-A software copy of a pocket Morse card: a tree of nodes that lights up the path as
-you key. Tap for a dot, hold for a dash, and watch the tree decide whether you are
-literate or just angry. The screenshot above is a perfectly innocent work in
-progress. The K was about to happen. We do not discuss what comes next.
+Learn Morse code, a tree of nodes that lights up the path as
+you key. Tap for a dot, hold for a dash. 
 
 ## Run it
 
