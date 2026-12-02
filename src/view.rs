@@ -3,6 +3,7 @@
 use crate::App;
 use crate::morse::{ROOT, TREE};
 use crate::symbol;
+use eframe::egui::text::{LayoutJob, TextFormat};
 use eframe::egui::{self, Align2, Color32, FontId, Frame, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, vec2};
 
 const FAINT: Color32 = Color32::from_gray(45);
@@ -53,10 +54,19 @@ impl App {
 
     /// The end of the text, and a blinking underline where the next letter lands.
     fn header(&self, c: &Canvas, time: f64) {
-        let tail: String = self.text.chars().skip(self.text.chars().count().saturating_sub(20)).collect();
-        let cursor = if time % 1. < 0.5 { "_" } else { " " };
-        let at = Pos2::new(c.rect.center().x, c.rect.top() + 0.6 * c.s);
-        c.p.text(at, Align2::CENTER_CENTER, format!("{tail}{cursor}"), FontId::monospace(c.s * 0.6), WHITE);
+        let skip = self.text.chars().count().saturating_sub(20);
+        let cursor = if time % 1. < 0.5 { '_' } else { ' ' };
+        // The letter being played takes the color of the node that is beeping.
+        let beeping =
+            self.at.filter(|&(_, on)| on).map(|(i, _)| (i, if self.code.ends_with('-') { ORANGE } else { BLUE }));
+        let mut job = LayoutJob::default();
+        for (i, ch) in self.text.chars().enumerate().skip(skip).chain([(usize::MAX, cursor)]) {
+            let color = beeping.filter(|&(at, _)| at == i).map_or(WHITE, |(_, color)| color);
+            job.append(&ch.to_string(), 0., TextFormat::simple(FontId::monospace(c.s * 0.6), color));
+        }
+        let galley = c.p.layout_job(job);
+        let top_left = Pos2::new(c.rect.center().x, c.rect.top() + 0.6 * c.s) - galley.size() / 2.;
+        c.p.galley(top_left, galley, WHITE);
         c.text(c.at(ROOT.0, -1.15), Align2::CENTER_CENTER, "MORSE CODE", 0.26, DIM);
     }
 

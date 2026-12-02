@@ -19,15 +19,16 @@ fn symbol(held: Duration) -> &'static str {
 }
 
 struct App {
-    code: String,                           // the path lit in the tree: the letter being keyed, or played
-    text: String,                           // the letters keyed or typed so far
-    down: Option<Instant>,                  // when the space bar went down
-    last: Instant,                          // the last key event
-    typed: Option<Instant>,                 // the last letter typed on the keyboard
-    word_end: bool,                         // a letter was just keyed, so a word space may follow
-    score: Vec<(Instant, bool, String)>,    // playback, see `morse::score`
-    flash: Option<(&'static str, Instant)>, // the last letter keyed, shown big for a moment
-    show_codes: bool,                       // show the codes under the nodes
+    code: String,                               // the path lit in the tree: the letter being keyed, or played
+    text: String,                               // the letters keyed or typed so far
+    down: Option<Instant>,                      // when the space bar went down
+    last: Instant,                              // the last key event
+    typed: Option<Instant>,                     // the last letter typed on the keyboard
+    word_end: bool,                             // a letter was just keyed, so a word space may follow
+    score: Vec<(Instant, bool, String, usize)>, // playback, see `morse::score`
+    at: Option<(usize, bool)>,                  // playback: the letter being played, and whether its tone is on
+    flash: Option<(&'static str, Instant)>,     // the last letter keyed, shown big for a moment
+    show_codes: bool,                           // show the codes under the nodes
     beep: audio::Beeper,
 }
 
@@ -41,6 +42,7 @@ impl App {
             typed: None,
             word_end: false,
             score: Vec::new(),
+            at: None,
             flash: None,
             show_codes: false,
             beep: audio::Beeper::new(),
@@ -58,6 +60,7 @@ impl App {
 
     fn stop(&mut self) {
         self.score.clear();
+        self.at = None;
         self.beep.set(false);
         self.code.clear();
     }
@@ -122,9 +125,10 @@ impl App {
     fn play(&mut self) {
         let now = Instant::now();
         match self.score.iter().find(|step| step.0 > now) {
-            Some((_, on, lit)) => {
+            Some((_, on, lit, at)) => {
                 self.beep.set(*on);
                 self.code = lit.clone();
+                self.at = Some((*at, *on));
             }
             None if self.playing() => self.stop(),
             None => {}

@@ -60,25 +60,26 @@ pub fn code_of(letter: char) -> Option<&'static str> {
     TREE.iter().find(|n| n.letter == letter.to_string()).map(|n| n.code)
 }
 
-/// A text as Morse: for each step, when it ends, whether the tone is on and which path is lit.
+/// A text as Morse: for each step, when it ends, whether the tone is on, which path is lit
+/// and which character of the text it belongs to.
 /// Anything that is not a character counts as a word gap.
-pub fn score(text: &str, start: Instant) -> Vec<(Instant, bool, String)> {
+pub fn score(text: &str, start: Instant) -> Vec<(Instant, bool, String, usize)> {
     let (mut steps, mut t) = (Vec::new(), start);
-    let mut step = |units: u32, on: bool, lit: &str| {
+    let mut step = |units: u32, on: bool, lit: &str, at: usize| {
         t += UNIT * units;
-        steps.push((t, on, lit.to_string()));
+        steps.push((t, on, lit.to_string(), at));
     };
-    for ch in text.chars() {
+    for (at, ch) in text.chars().enumerate() {
         let Some(code) = code_of(ch) else {
-            step(4, false, ""); // 4 + the letter gap = 7 units
+            step(4, false, "", at); // 4 + the letter gap = 7 units
             continue;
         };
         for i in 1..=code.len() {
             let lit = &code[..i];
-            step(if lit.ends_with('-') { 3 } else { 1 }, true, lit);
-            step(1, false, lit);
+            step(if lit.ends_with('-') { 3 } else { 1 }, true, lit, at);
+            step(1, false, lit, at);
         }
-        step(2, false, code); // 1 above + 2 = letter gap
+        step(2, false, code, at); // 1 above + 2 = letter gap
     }
     steps
 }
