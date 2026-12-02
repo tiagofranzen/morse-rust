@@ -74,11 +74,15 @@ impl App {
         }
     }
 
+    /// Letters and digits typed on the keyboard. The space bar sends a space as text too; that is not typing.
     fn type_text(&mut self, typed: &str) {
-        self.last = Instant::now();
-        self.typed = Some(self.last);
-        self.word_end = false;
-        self.text.extend(typed.chars().flat_map(char::to_uppercase).filter(|&c| code_of(c).is_some()));
+        let letters: String = typed.chars().flat_map(char::to_uppercase).filter(|&c| code_of(c).is_some()).collect();
+        if !letters.is_empty() {
+            self.last = Instant::now();
+            self.typed = Some(self.last);
+            self.word_end = false;
+            self.text += &letters;
+        }
     }
 
     fn key(&mut self, key: Key, pressed: bool) {
@@ -160,4 +164,19 @@ fn main() -> eframe::Result {
     let window = egui::ViewportBuilder::default().with_inner_size([1100., 720.]).with_title("");
     let options = eframe::NativeOptions { viewport: window, ..Default::default() };
     eframe::run_native("morse-rust", options, Box::new(|_| Ok(Box::new(App::new()))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_space_bar_is_not_typing() {
+        let mut app = App::new();
+        app.type_text(" "); // what the space bar sends along with its key press
+        assert!(!app.typing());
+        app.type_text("a");
+        assert!(app.typing());
+        assert_eq!(app.text, "A");
+    }
 }
