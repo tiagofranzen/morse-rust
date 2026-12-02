@@ -1,6 +1,6 @@
 # morse-rust
 
-![FUC, and the K is already lit](docs/tree.png)
+![Writing THERE IS NO HOPE, one dot and dash at a time](docs/demo.gif)
 
 Learn Morse code, a tree of nodes that lights up the path as
 you key. Tap for a dot, hold for a dash.
