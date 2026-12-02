@@ -118,16 +118,12 @@ fn code_bars(c: &Canvas, code: &str, at: Pos2) {
     }
 }
 
-/// The path lit in the tree. A node is on it, next on it (one tap or hold away), or neither.
+/// The path lit in the tree.
 struct Lit(String);
 
 impl Lit {
     fn on(&self, code: &str) -> bool {
         self.0.starts_with(code)
-    }
-
-    fn next(&self, code: &str) -> bool {
-        code.len() == self.0.len() + 1 && code.starts_with(&self.0)
     }
 
     /// Is a path being keyed? Then everything off it calms down.
@@ -136,7 +132,7 @@ impl Lit {
     }
 
     fn color(&self, code: &str) -> Color32 {
-        if self.on(code) || self.next(code) {
+        if self.on(code) {
             if code.ends_with('-') { ORANGE } else { BLUE }
         } else if self.keying() {
             FAINT
@@ -150,7 +146,7 @@ impl Lit {
     fn ink(&self, code: &str) -> Color32 {
         if self.on(code) {
             Color32::BLACK
-        } else if self.keying() && !self.next(code) {
+        } else if self.keying() {
             FAINT
         } else if is_digit(code) {
             GOLD_TEXT
